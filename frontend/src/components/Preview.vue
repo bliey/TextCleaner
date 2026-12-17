@@ -4,6 +4,7 @@ import SectionCard from './SectionCard.vue'
 import { useI18n } from '../i18n'
 import { usePreview, DIFF_MAX_LINES } from '../composables/usePreview'
 import { useInteraction } from '../composables/useInteraction'
+import { copyText } from '../core/clipboard'
 
 const { t } = useI18n()
 const { locked } = useInteraction()
@@ -35,7 +36,11 @@ const RENDER_LIMIT = 800
 const view = ref<'diff' | 'split'>('diff')
 
 const options = computed(() =>
-  files.value.map((f) => ({ value: f.path, label: `${f.name} — ${f.path}` })),
+  files.value.map((f) => ({
+    value: f.path,
+    // 粘贴文本的 name 与 path 相同，不重复展示
+    label: f.name === f.path ? f.name : `${f.name} — ${f.path}`,
+  })),
 )
 
 // 选择的文件若被移出列表，自动清空预览，避免残留上一次的结果。
@@ -70,6 +75,24 @@ function onPick(e: Event) {
   const value = (e.target as HTMLSelectElement).value
   if (value) void preview(value)
 }
+
+// ---- 复制处理结果（粘贴文本场景下最常用的“导出”方式）----
+const copied = ref(false)
+const copyFailed = ref(false)
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+async function copyResult() {
+  if (!resultText.value) return
+  const ok = await copyText(resultText.value)
+  copyFailed.value = !ok
+  if (!ok) return
+  copied.value = true
+  if (copyTimer !== undefined) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    copied.value = false
+    copyTimer = undefined
+  }, 1600)
+}
 </script>
 
 <template>
@@ -93,6 +116,14 @@ function onPick(e: Event) {
         @click="refresh"
       >
         {{ t('preview.refresh') }}
+      </button>
+      <button
+        class="btn btn-sm"
+        :class="{ 'is-active': copied }"
+        :disabled="!hasPreview || loading"
+        @click="copyResult"
+      >
+        {{ copied ? t('preview.copied') : t('preview.copyResult') }}
       </button>
       <span class="spacer" />
       <div v-if="hasPreview" class="pv-tabs">
@@ -120,6 +151,7 @@ function onPick(e: Event) {
     <p v-if="loading" class="muted">{{ t('preview.loading') }}</p>
 
     <div v-if="errorMsg" class="err-banner">⚠ {{ t('preview.failed', { msg: errorMsg }) }}</div>
+    <p v-if="copyFailed" class="err-banner">⚠ {{ t('preview.copyFailed') }}</p>
 
     <template v-if="hasPreview && !loading && !errorMsg">
       <!-- 统计条 -->
@@ -215,6 +247,11 @@ function onPick(e: Event) {
 .pv-tabs {
   display: flex;
   gap: 4px;
+}
+.btn-sm.is-active {
+  background: var(--accent-weak);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .pv-stats {
   display: flex;

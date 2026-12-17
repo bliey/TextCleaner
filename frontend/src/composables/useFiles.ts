@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import type { BrowserFileEntry } from '../core/types'
+import { t } from '../i18n'
 
 export const DEFAULT_EXTENSIONS = ['.txt', '.md', '.log', '.csv']
 
@@ -75,6 +76,39 @@ function addFiles(inputFiles: File[]): void {
     })
     selected.value[path] = true
   }
+}
+
+/**
+ * 把用户粘贴的文本包装成一个虚拟 .txt 条目加入文件列表。
+ * 这样预览、规则、批量处理、导出全部复用现有管线，
+ * 无需为“粘贴文本”单独实现一套处理逻辑。
+ * 返回新条目；空文本返回 null。
+ */
+function addPastedText(text: string): BrowserFileEntry | null {
+  if (text.length === 0) return null
+  // 序号按当前列表中粘贴条目的数量递增，并避开已占用的路径
+  let n = files.value.filter((entry) => entry.source === 'paste').length + 1
+  let name = t('paste.fileName', { n })
+  while (files.value.some((entry) => entry.path === name)) {
+    n++
+    name = t('paste.fileName', { n })
+  }
+  const file = new File([text], name, { type: 'text/plain;charset=utf-8' })
+  const path = uniqueVirtualPath(name)
+  const entry: BrowserFileEntry = {
+    id: String(nextId++),
+    file,
+    path,
+    relativePath: path,
+    name: basename(path),
+    size: file.size,
+    ext: '.txt',
+    source: 'paste',
+    text,
+  }
+  files.value.push(entry)
+  selected.value[path] = true
+  return entry
 }
 
 async function selectWithInput(mode: 'files' | 'directory'): Promise<void> {
@@ -191,6 +225,7 @@ export function useFiles() {
     pickFiles,
     pickFolder,
     addFiles,
+    addPastedText,
     toggle,
     selectAll,
     deselectAll,

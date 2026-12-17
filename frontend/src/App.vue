@@ -6,6 +6,7 @@ import { useSettings } from './composables/useSettings'
 import { useBatch } from './composables/useBatch'
 import { usePreview } from './composables/usePreview'
 import FileDropzone from './components/FileDropzone.vue'
+import PasteText from './components/PasteText.vue'
 import FileList from './components/FileList.vue'
 import BasicCleaner from './components/BasicCleaner.vue'
 import RulesBlock from './components/RulesBlock.vue'
@@ -120,6 +121,7 @@ const canStart = computed(() => selectedCount.value > 0)
     <main class="app-main">
       <div class="app-main-inner">
         <FileDropzone />
+        <PasteText />
         <FileList
           :files="files"
           :selected="selected"

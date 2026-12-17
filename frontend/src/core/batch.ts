@@ -74,7 +74,10 @@ export async function processBatch(
       if (index >= selected.length) return
       const entry = selected[index]!
       try {
-        const decoded = decodeText(new Uint8Array(await entry.file.arrayBuffer()))
+        // 粘贴文本直接使用内存原文，避免 File → 解码的往返；其余走统一解码管线
+        const decoded = entry.source === 'paste' && entry.text !== undefined
+          ? { text: entry.text, encoding: 'utf-8' as const, hadBOM: false }
+          : decodeText(new Uint8Array(await entry.file.arrayBuffer()))
         if (signal.aborted) return
         const processed = processText(decoded.text, processOptions)
         const data = encodeText(processed.text, options.outputEncoding, decoded.encoding)

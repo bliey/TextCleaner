@@ -52,6 +52,9 @@ export interface ProcessOutput {
   result: ProcessResult
 }
 
+/** 条目来源：选择/拖入的真实文件，或用户直接粘贴的文本（虚拟 .txt 文件）。 */
+export type FileSource = 'file' | 'paste'
+
 export interface BrowserFileEntry {
   id: string
   file: File
@@ -62,6 +65,10 @@ export interface BrowserFileEntry {
   name: string
   size: number
   ext: string
+  /** 未设置时视为 'file'。 */
+  source?: FileSource
+  /** 粘贴文本的原始内容（仅 source === 'paste' 时存在，保留在内存中）。 */
+  text?: string
 }
 
 export interface BatchProgress {

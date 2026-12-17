@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { readFileText } from '../core/encoding'
 import { processText } from '../core/processor'
 import { useFiles } from './useFiles'
@@ -59,20 +59,22 @@ const truncated = ref(false)
 const hasPreview = computed(() => previewPath.value !== '')
 
 /**
- * 生成预览：读取 File → 交给统一 processText → 保存结果。
+ * 生成预览：读取 File（粘贴文本直接取内存原文）→ 交给统一 processText → 保存结果。
  * 预览用的 processOptions 与批量处理同源，保证「所见即所得」。
  */
 async function preview(path: string): Promise<void> {
   if (!path) return
   const entry = files.value.find((file) => file.path === path)
   if (!entry) return
-  loading.value = true
+  // 粘贴文本是纯内存字符串，读取是同步的，不必切换 loading 状态（避免规则调整时闪烁）
+  const pasted = entry.source === 'paste' && entry.text !== undefined
+  if (!pasted) loading.value = true
   errorMsg.value = ''
   try {
-    const decoded = await readFileText(entry.file)
-    const isTruncated = decoded.text.length > PREVIEW_MAX_CHARS
+    const decodedText = pasted ? entry.text! : (await readFileText(entry.file)).text
+    const isTruncated = decodedText.length > PREVIEW_MAX_CHARS
     // 截断只影响展示；仍按截断后的文本调用统一核心，确保所见即所得。
-    const source = isTruncated ? decoded.text.slice(0, PREVIEW_MAX_CHARS) : decoded.text
+    const source = isTruncated ? decodedText.slice(0, PREVIEW_MAX_CHARS) : decodedText
     const out = processText(source, processOptions.value)
 
     previewPath.value = path
@@ -87,7 +89,7 @@ async function preview(path: string): Promise<void> {
     resultText.value = ''
     stats.value = null
   } finally {
-    loading.value = false
+    if (!pasted) loading.value = false
   }
 }
 
@@ -104,6 +106,30 @@ function clear(): void {
   errorMsg.value = ''
   truncated.value = false
 }
+
+// ------------------------------------------------------------
+// 粘贴文本的实时预览
+//
+// 粘贴文本常被用来“改一下规则就看结果”，所以规则变化后自动重算预览。
+// 只对粘贴条目生效：普通文件每次刷新都要重新读盘 + 解码 + Diff，
+// 大文件下自动重算代价过高，仍由用户点击「重新预览」触发。
+// ------------------------------------------------------------
+const AUTO_REFRESH_DELAY = 250
+let autoRefreshTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(processOptions, () => {
+  const path = previewPath.value
+  if (!path) return
+  const entry = files.value.find((file) => file.path === path)
+  if (!entry || entry.source !== 'paste') return
+  if (autoRefreshTimer !== undefined) clearTimeout(autoRefreshTimer)
+  autoRefreshTimer = setTimeout(() => {
+    autoRefreshTimer = undefined
+    // 期间预览被清空或切换到别的条目时放弃本次刷新，避免“复活”旧预览
+    if (previewPath.value !== path) return
+    void preview(path)
+  }, AUTO_REFRESH_DELAY)
+})
 
 // ------------------------------------------------------------
 // 行级 Diff（LCS）

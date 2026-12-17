@@ -22,8 +22,8 @@ const zh: Dict = {
   'app.offline': '（离线）',
 
   // ---- 交互锁（无输入时区块置灰提示） ----
-  'ui.locked': '需先选择文件',
-  'ui.lockedHint': '选择文件后即可编辑这些选项',
+  'ui.locked': '需先选择文件或粘贴文本',
+  'ui.lockedHint': '选择文件或粘贴文本后即可编辑这些选项',
 
   // ---- 文件选择 ----
   'file.title': '文件选择',
@@ -33,6 +33,21 @@ const zh: Dict = {
   'file.pickFiles': '选择文件…',
   'file.pickFolder': '选择文件夹…',
   'file.includeSubfolders': '包含子文件夹',
+
+  // ---- 粘贴文本 ----
+  'paste.title': '粘贴文本',
+  'paste.hint': '直接粘贴文本处理，无需文件',
+  'paste.placeholder': '在此粘贴或输入要处理的文本（Ctrl+V），然后点击“添加并处理”…',
+  'paste.fromClipboard': '从剪贴板粘贴',
+  'paste.add': '添加并处理',
+  'paste.clear': '清空',
+  'paste.meta': '{chars} 字符 · {lines} 行',
+  'paste.added': '已添加为 {name}，可在下方预览处理结果',
+  'paste.clipboardEmpty': '剪贴板中没有文本。',
+  'paste.clipboardDenied': '无法读取剪贴板，请直接在输入框中按 Ctrl+V 粘贴。',
+  'paste.tip':
+    '粘贴的文本仅保存在当前页面内存中，不会上传；添加后会出现在文件列表中，可参与预览、批量处理与导出。按 Ctrl+Enter 可快速添加。',
+  'paste.fileName': '粘贴文本-{n}.txt',
 
   // ---- 文件列表 ----
   'list.title': '文件列表',
@@ -45,7 +60,7 @@ const zh: Dict = {
   'list.selectAll': '全选',
   'list.deselectAll': '取消全选',
   'list.clear': '清空',
-  'list.empty': '尚未加载文件。请在上方选择文件或文件夹，或拖入文本文件。',
+  'list.empty': '尚未加载文件。请在上方选择文件或文件夹、拖入文本文件，或直接粘贴文本。',
   'list.emptyFilter': '没有匹配 “{q}” 的文件。',
   'list.remove': '移除',
   'list.removeTitle': '移除该文件',
@@ -171,13 +186,16 @@ const zh: Dict = {
   'preview.hint': '与批量处理共用同一套 Go 逻辑',
   'preview.pickPlaceholder': '选择一个文件…',
   'preview.none': '从上方文件列表选择一个文件，这里会显示处理前后的对比。',
-  'preview.noFiles': '请先在上方加载文件，再选择要预览的文件。',
+  'preview.noFiles': '请先在上方加载文件或粘贴文本，再选择要预览的文件。',
   'preview.original': '原始文本',
   'preview.result': '处理结果',
   'preview.diff': '差异对比',
   'preview.split': '双栏对照',
   'preview.loading': '正在生成预览…',
   'preview.refresh': '重新预览',
+  'preview.copyResult': '复制结果',
+  'preview.copied': '已复制 ✓',
+  'preview.copyFailed': '复制失败，请手动选择文本复制。',
   'preview.noChange': '按当前规则处理后，该文件没有发生变化。',
   'preview.stats': '删除 {d} 处 · 替换 {r} 处',
   'preview.truncated': '文件较大，预览仅展示前 {n} 个字符（批量处理仍处理完整文件）。',
@@ -261,8 +279,8 @@ const en: Dict = {
   'app.offline': '(offline)',
 
   // ---- Interaction lock (blocks dimmed until input is selected) ----
-  'ui.locked': 'Select files first',
-  'ui.lockedHint': 'These options become editable after you select files',
+  'ui.locked': 'Select files or paste text first',
+  'ui.lockedHint': 'These options become editable after you select files or paste text',
 
   // ---- File picker ----
   'file.title': 'Files',
@@ -272,6 +290,21 @@ const en: Dict = {
   'file.pickFiles': 'Choose files…',
   'file.pickFolder': 'Choose folder…',
   'file.includeSubfolders': 'Include subfolders',
+
+  // ---- Paste text ----
+  'paste.title': 'Paste text',
+  'paste.hint': 'Paste text directly — no file needed',
+  'paste.placeholder': 'Paste or type text here (Ctrl+V), then click “Add & process”…',
+  'paste.fromClipboard': 'Paste from clipboard',
+  'paste.add': 'Add & process',
+  'paste.clear': 'Clear',
+  'paste.meta': '{chars} chars · {lines} lines',
+  'paste.added': 'Added as {name} — preview the result below',
+  'paste.clipboardEmpty': 'The clipboard contains no text.',
+  'paste.clipboardDenied': 'Cannot read the clipboard. Press Ctrl+V inside the box instead.',
+  'paste.tip':
+    'Pasted text stays in page memory only and is never uploaded. It appears in the file list and works with preview, batch processing and export. Press Ctrl+Enter to add quickly.',
+  'paste.fileName': 'pasted-text-{n}.txt',
 
   // ---- File list ----
   'list.title': 'File list',
@@ -285,7 +318,7 @@ const en: Dict = {
   'list.deselectAll': 'Deselect all',
   'list.clear': 'Clear',
   'list.empty':
-    'No files loaded yet. Choose files/folders above, or drop text files.',
+    'No files loaded yet. Choose files/folders above, drop text files, or paste text directly.',
   'list.emptyFilter': 'No files match “{q}”.',
   'list.remove': 'Remove',
   'list.removeTitle': 'Remove this file',
@@ -411,13 +444,16 @@ const en: Dict = {
   'preview.hint': 'Same Go logic as batch processing',
   'preview.pickPlaceholder': 'Choose a file…',
   'preview.none': 'Pick a file from the list above to see before/after comparison.',
-  'preview.noFiles': 'Load files above first, then choose one to preview.',
+  'preview.noFiles': 'Load files or paste text above first, then choose one to preview.',
   'preview.original': 'Original',
   'preview.result': 'Result',
   'preview.diff': 'Diff',
   'preview.split': 'Side by side',
   'preview.loading': 'Generating preview…',
   'preview.refresh': 'Refresh',
+  'preview.copyResult': 'Copy result',
+  'preview.copied': 'Copied ✓',
+  'preview.copyFailed': 'Copy failed — select the text and copy manually.',
   'preview.noChange': 'No changes for this file with the current rules.',
   'preview.stats': 'Deleted {d} · Replaced {r}',
   'preview.truncated': 'Large file: preview shows the first {n} characters only (batch processing still handles the full file).',
